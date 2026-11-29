@@ -1,18 +1,18 @@
 import * as React from 'react'
-import { FolderTree, Monitor, Smartphone } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 
-import { MOBILE_MOCKUP_H, MOBILE_MOCKUP_W } from '@/config/wireframe-mobile'
 import {
-  PROJECT_DISPLAY_NAME,
-  PROJECT_TYPE,
-  PROTOTYPE_CHROME_EXTRAS_ENABLED,
-} from '@/config/project'
+  PrototypeChromeBar,
+  readPrototypeViewMode,
+  writePrototypeViewMode,
+  type PrototypeViewMode,
+} from '@/components/features/PrototypeChromeBar'
+import { MOBILE_MOCKUP_H, MOBILE_MOCKUP_W } from '@/config/wireframe-mobile'
+import { PROJECT_TYPE } from '@/config/project'
 import { resetPageScroll } from '@/lib/resetPageScroll'
-import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 
-type ViewMode = 'mobile' | 'desktop'
+type ViewMode = PrototypeViewMode
 
 const CHROME_BAR_H = 32
 const MOBILE_PADDING = 32
@@ -30,87 +30,15 @@ function computeMobileScale(chromeBarVisible: boolean) {
   return Number.isFinite(scale) ? Math.max(scale, 0) : 1
 }
 
-function PrototypeChromeBar({
-  allowSwitch,
-  effectiveMode,
-  onSetMode,
-}: {
-  allowSwitch: boolean
-  effectiveMode: ViewMode
-  onSetMode: (mode: ViewMode) => void
-}) {
-  return (
-    <header className="h-8 shrink-0 border-b border-surface/10 bg-text text-surface">
-      <div className="mx-auto flex h-8 w-full max-w-7xl items-center justify-between px-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <Link to="/prototype" className="truncate text-xs text-surface/70">
-            Thomas Iris. Designer — {PROJECT_DISPLAY_NAME}
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {PROTOTYPE_CHROME_EXTRAS_ENABLED ? (
-            <>
-              <div
-                className={cn(
-                  'hidden items-center gap-2 md:flex',
-                  !allowSwitch && 'hidden'
-                )}
-              >
-                <button
-                  type="button"
-                  aria-label="Vue mobile"
-                  onClick={() => onSetMode('mobile')}
-                  className={cn(
-                    'inline-flex h-8 w-8 items-center justify-center rounded-md bg-surface/10 text-surface/80 transition-colors hover:bg-surface/15 hover:text-surface',
-                    effectiveMode === 'mobile' && 'bg-glaz-700 text-surface'
-                  )}
-                >
-                  <Smartphone className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Vue plein écran"
-                  onClick={() => onSetMode('desktop')}
-                  className={cn(
-                    'inline-flex h-8 w-8 items-center justify-center rounded-md bg-surface/10 text-surface/80 transition-colors hover:bg-surface/15 hover:text-surface',
-                    effectiveMode === 'desktop' && 'bg-glaz-700 text-surface'
-                  )}
-                >
-                  <Monitor className="h-4 w-4" />
-                </button>
-              </div>
-
-              <Link
-                to="/arborescence"
-                aria-label="Arborescence"
-                title="Arborescence"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-surface/70 transition-colors hover:bg-surface/10 hover:text-surface"
-              >
-                <FolderTree className="h-4 w-4" />
-              </Link>
-
-              <Link
-                to="/design-system"
-                className="text-xs text-surface/70 hover:text-surface"
-              >
-                DS
-              </Link>
-            </>
-          ) : null}
-        </div>
-      </div>
-    </header>
-  )
-}
-
 export function PrototypeLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const [chromeBarVisible, setChromeBarVisible] = React.useState(false)
-  const [mode, setMode] = React.useState<ViewMode>(
-    PROJECT_TYPE === 'mobile' ? 'mobile' : 'desktop'
-  )
+  const [mode, setModeState] = React.useState<ViewMode>(readPrototypeViewMode)
+  const setMode = (next: ViewMode) => {
+    setModeState(next)
+    writePrototypeViewMode(next)
+  }
   const [mobileScale, setMobileScale] = React.useState(() => computeMobileScale(false))
 
   const allowSwitch = PROJECT_TYPE === 'responsive'
@@ -127,6 +55,7 @@ export function PrototypeLayout({ children }: { children: React.ReactNode }) {
       allowSwitch={allowSwitch}
       effectiveMode={effectiveMode}
       onSetMode={setMode}
+      highlightView
     />
   )
 

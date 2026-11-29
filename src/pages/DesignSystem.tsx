@@ -1,7 +1,6 @@
 import * as React from 'react'
-import { Link } from 'react-router-dom'
-
 import { CollectionListCard } from '@/components/features/collections/CollectionListCard'
+import { PrototypeChromeFrame } from '@/components/features/PrototypeChromeBar'
 import {
   CompactSpecsTable,
   DsTwoColumnBlock,
@@ -17,7 +16,6 @@ import { JeunesseCard } from '@/components/ui/jeunesse-card'
 import { SectionTitleOrnament } from '@/components/ui/section-title-ornament'
 import { TitleH1Triangle } from '@/components/ui/title-h1-triangle'
 import { TypeLabel } from '@/components/ui/type-label'
-import { PROJECT_DISPLAY_NAME } from '@/config/project'
 import { COLLECTIONS } from '@/data/collections'
 import { resetPageScroll } from '@/lib/resetPageScroll'
 import {
@@ -251,7 +249,7 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="min-w-0 scroll-mt-20">
+    <section id={id} className="min-w-0 scroll-mt-12">
       <h2 className="text-lg font-semibold tracking-tight text-text">{title}</h2>
       <div className="mt-3 border-t border-border" />
       <div className="mt-6">{children}</div>
@@ -265,27 +263,9 @@ export function DesignSystem() {
   }, [])
 
   return (
-    <div className="min-h-dvh bg-background text-text">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-6">
-          <h1 className="text-sm font-semibold text-text">
-            Design System — {PROJECT_DISPLAY_NAME}
-          </h1>
-          <div className="flex items-center gap-4">
-            <Link
-              to="/arborescence"
-              className="text-sm text-text/70 hover:text-text"
-            >
-              Arborescence
-            </Link>
-            <Link to="/prototype" className="text-sm text-text/70 hover:text-text">
-              Retour au prototype
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-24">
+    <PrototypeChromeFrame>
+      <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-10">
+        <h1 className="mb-4 text-sm font-semibold text-text">Design System</h1>
         <p className="mb-10 max-w-2xl font-outfit text-sm leading-relaxed text-muted">
           Tokens et composants réellement utilisés dans le prototype. Un élément
           absent de cette page n&apos;est pas dans les maquettes validées. La barre
@@ -649,6 +629,6 @@ export function DesignSystem() {
           </Section>
         </div>
       </div>
-    </div>
+    </PrototypeChromeFrame>
   )
 }

@@ -1,7 +1,8 @@
 import * as React from 'react'
-import { ExternalLink, FolderTree } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { PrototypeChromeFrame } from '@/components/features/PrototypeChromeBar'
 import { PROJECT_DISPLAY_NAME } from '@/config/project'
 import { HISTOIRES_LIST } from '@/data/histoires'
 import { JEUNESSE_LIST } from '@/data/jeunesse'
@@ -115,31 +116,9 @@ export function Arborescence() {
   const utilitySections = NAV_SECTIONS.filter((s) => s.kind === 'utility')
 
   return (
-    <div className="min-h-dvh bg-background text-text">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-6">
-          <h1 className="flex items-center gap-2 text-sm font-semibold text-text">
-            <FolderTree className="size-4 shrink-0 text-glaz-700" aria-hidden />
-            Arborescence — {PROJECT_DISPLAY_NAME}
-          </h1>
-          <div className="flex items-center gap-4">
-            <Link
-              to="/design-system"
-              className="text-sm text-text/70 hover:text-text"
-            >
-              Design System
-            </Link>
-            <Link
-              to="/prototype"
-              className="text-sm text-text/70 hover:text-text"
-            >
-              Retour au prototype
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-24">
+    <PrototypeChromeFrame>
+      <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-10">
+        <h1 className="mb-8 text-sm font-semibold text-text">Arborescence</h1>
         <div className="mb-10 flex flex-wrap gap-4 rounded-lg border border-border bg-surface/50 px-4 py-3 font-outfit text-[0.75rem] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <LevelBadge level="page" /> page dédiée (nav)
@@ -172,7 +151,7 @@ export function Arborescence() {
         </nav>
 
         <div className="grid gap-12">
-          <section id="nav-principale" className="scroll-mt-20">
+          <section id="nav-principale" className="scroll-mt-12">
             <div className="mb-6">
               <h2 className="font-outfit text-xs font-semibold uppercase tracking-[0.08em] text-text">
                 Navigation principale
@@ -206,7 +185,7 @@ export function Arborescence() {
             </div>
           </section>
 
-          <section id="utilitaires" className="scroll-mt-20">
+          <section id="utilitaires" className="scroll-mt-12">
             <h2 className="mb-6 font-outfit text-xs font-semibold uppercase tracking-[0.08em] text-text">
               Utilitaires
             </h2>
@@ -234,7 +213,7 @@ export function Arborescence() {
             </div>
           </section>
 
-          <section id="footer" className="scroll-mt-20">
+          <section id="footer" className="scroll-mt-12">
             <h2 className="mb-6 font-outfit text-xs font-semibold uppercase tracking-[0.08em] text-text">
               Footer
             </h2>
@@ -272,6 +251,6 @@ export function Arborescence() {
           </section>
         </div>
       </div>
-    </div>
+    </PrototypeChromeFrame>
   )
 }

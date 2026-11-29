@@ -566,6 +566,12 @@ body {
   scroll-snap-align: start;
 }
 
+/* Accueil et « à lire aussi » : la carte ne dépasse pas 310px.
+   En dessous, on garde le peek (viewport − 80px), comme sur un téléphone. */
+.home-carousel-section .card-slider-item {
+  width: min(310px, calc(var(--card-slider-viewport) - 5rem));
+}
+
 /* Scroll principal — header dans le flux, scroll dans .site-scroll-main */
 .site-scroll-main {
   flex: 1;

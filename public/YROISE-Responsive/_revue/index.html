@@ -1,0 +1,612 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Yroise — lecteur de revue</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #e2e8f0;
+    color: #0f172a;
+    font: 14px/1.45 Arial, sans-serif;
+  }
+  .chrome {
+    flex: none;
+    height: 32px;
+    background: rgb(1 1 1);
+    color: rgb(246 246 246 / 0.7);
+    border-bottom: 1px solid rgb(246 246 246 / 0.1);
+    font-size: 12px;
+  }
+  .chrome-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 80rem;
+    height: 32px;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+  .chrome a { color: inherit; text-decoration: none; }
+  .chrome a:hover { color: rgb(246 246 246); }
+  .chrome-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chrome-tools { display: flex; align-items: center; gap: 8px; }
+  .chrome-views { display: none; align-items: center; gap: 8px; }
+  @media (min-width: 768px) { .chrome-views { display: flex; } }
+  .chrome-views button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: rgb(246 246 246 / 0.1);
+    color: rgb(246 246 246 / 0.8);
+    cursor: pointer;
+  }
+  .chrome-views button:hover { background: rgb(246 246 246 / 0.15); color: rgb(246 246 246); }
+  .chrome-views button[aria-pressed="true"] { background: rgb(45 125 138); color: rgb(246 246 246); }
+  .chrome-tools a.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+  .chrome-tools a.icon:hover { background: rgb(246 246 246 / 0.1); color: rgb(246 246 246); }
+  .chrome-tools a[aria-current="page"] { background: rgb(45 125 138); color: rgb(246 246 246); }
+  .chrome-tools a[aria-current="page"]:hover { background: rgb(45 125 138); color: rgb(246 246 246); }
+  .shell {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr) 340px;
+  }
+  nav, aside, main { min-height: 0; }
+  nav {
+    background: #0f172a;
+    color: #f8fafc;
+    overflow: auto;
+    padding: 20px 12px 28px;
+  }
+  nav p { margin: 0 0 12px; color: #94a3b8; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  nav button {
+    display: block;
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  nav button[aria-current="page"] { background: #1e293b; }
+  body.notes-closed .shell { grid-template-columns: 196px minmax(0, 1fr); }
+  body.notes-closed aside { display: none; }
+  main { display: flex; flex-direction: column; min-width: 0; }
+  .toolbar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .toolbar span.label { color: #64748b; font-size: 12px; }
+  .toolbar button {
+    border: 1px solid #cbd5e1;
+    background: white;
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+  }
+  .toolbar button[aria-pressed="true"] { background: #0f172a; color: white; border-color: #0f172a; }
+  #offset { margin-left: auto; color: #64748b; font-size: 12px; }
+  .zoom { display: flex; align-items: center; gap: 4px; color: #334155; }
+  .toolbar .zoom button { width: 26px; padding: 2px 0; line-height: 1; }
+  .zoom label { display: flex; align-items: center; gap: 2px; font-size: 13px; }
+  .zoom input {
+    width: 42px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: right;
+    padding: 0;
+  }
+  .zoom input::-webkit-outer-spin-button,
+  .zoom input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+  .toolbar button#notes-toggle,
+  .toolbar button#margins-toggle {
+    display: flex;
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    padding: 4px;
+    color: #94a3b8;
+  }
+  .toolbar button#notes-toggle:hover,
+  .toolbar button#margins-toggle:hover { color: #334155; background: #e2e8f0; }
+  .toolbar button#notes-toggle[aria-expanded="true"],
+  .toolbar button#margins-toggle[aria-pressed="true"] {
+    background: transparent;
+    color: #334155;
+    border-color: transparent;
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px;
+  }
+  .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .pane-label {
+    flex: none;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .col {
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: overlay;
+    background: #cbd5e1;
+    scrollbar-width: none;
+  }
+  .col:hover {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(15 23 42 / 0.4) transparent;
+  }
+  .col::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  .col::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 8px;
+  }
+  .col:hover::-webkit-scrollbar-thumb {
+    background: rgb(15 23 42 / 0.4);
+  }
+  .col::-webkit-scrollbar-corner { background: transparent; }
+  .col img { display: block; height: auto; background: white; }
+  .shot { position: relative; width: fit-content; line-height: 0; }
+  .margin-layer { position: absolute; inset: 0; pointer-events: none; }
+  body:not(.show-margins) .margin-layer { display: none; }
+  .margin-layer span {
+    position: absolute;
+    background: rgb(148 163 184 / 0.32);
+    box-shadow: inset 0 0 0 1px rgb(148 163 184 / 0.7);
+  }
+  .margin-layer b {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1;
+    color: #475569;
+    background: rgb(241 245 249 / 0.9);
+    padding: 1px 3px;
+    border-radius: 2px;
+  }
+  .margin-layer .edge-left b { left: 2px; top: 6px; }
+  .margin-layer .edge-right b { right: 2px; top: 6px; }
+  .margin-layer .edge-top b,
+  .margin-layer .edge-bottom b { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  aside {
+    overflow: auto;
+    background: white;
+    border-left: 1px solid #cbd5e1;
+    padding: 18px 18px 40px;
+  }
+  aside h1 { font-size: 18px; margin: 0 0 12px; }
+  aside h2 { font-size: 13px; margin: 16px 0 6px; letter-spacing: 0.02em; text-transform: uppercase; color: #64748b; }
+  aside ul { margin: 0; padding-left: 18px; }
+  aside li { margin: 0 0 6px; }
+  aside button.link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #0f172a;
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+  }
+</style>
+</head>
+<body class="notes-closed show-margins">
+<header class="chrome">
+  <div class="chrome-inner">
+    <a class="chrome-title" href="/prototype">Thomas Iris. Designer — YROISE</a>
+    <div class="chrome-tools">
+      <div class="chrome-views">
+        <button type="button" id="view-mobile" aria-label="Vue mobile" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+        </button>
+        <button type="button" id="view-desktop" aria-label="Vue plein écran" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>
+        </button>
+      </div>
+      <a class="icon" href="/YROISE-Responsive/_revue/index.html" aria-current="page" aria-label="Comparaison prototype et intégration" title="Comparaison prototype et intégration">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M12 3v18"></path></svg>
+      </a>
+      <a class="icon" href="/arborescence" aria-label="Arborescence" title="Arborescence">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"></path><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"></path><path d="M3 5a2 2 0 0 0 2 2h3"></path><path d="M3 3v13a2 2 0 0 0 2 2h3"></path></svg>
+      </a>
+      <a href="/design-system">DS</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav id="pages"></nav>
+<main>
+  <div class="toolbar">
+    <div class="group" id="widths"></div>
+    <button type="button" id="reset">Remettre en haut</button>
+    <span id="offset"></span>
+    <div class="zoom" id="zoom">
+      <button type="button" id="zoom-out" aria-label="Réduire le zoom">−</button>
+      <label>
+        <input id="zoom-input" type="number" min="10" max="200" step="5" inputmode="numeric" aria-label="Pourcentage de zoom">
+        %
+      </label>
+      <button type="button" id="zoom-in" aria-label="Augmenter le zoom">+</button>
+    </div>
+    <button type="button" id="margins-toggle" aria-pressed="true" aria-label="Masquer les marges">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <rect x="4.5" y="4.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </button>
+    <button type="button" id="notes-toggle" aria-expanded="false" aria-label="Ouvrir les notes">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="stage">
+    <div class="pane">
+      <div class="pane-label" id="label-proto">Prototype</div>
+      <div class="col" id="scroll-proto"><div class="shot"><img id="img-proto" alt="Prototype"><div class="margin-layer" id="margins"></div></div></div>
+    </div>
+    <div class="pane">
+      <div class="pane-label" id="label-dev">Intégration</div>
+      <div class="col" id="scroll-dev"><img id="img-dev" alt="Intégration"></div>
+    </div>
+  </div>
+</main>
+<aside id="note"></aside>
+</div>
+<script>
+const VIEW_MODE_KEY = "prototype-view-mode"
+function setView(mode) {
+  localStorage.setItem(VIEW_MODE_KEY, mode)
+  location.href = "/prototype"
+}
+document.getElementById("view-mobile").addEventListener("click", () => setView("mobile"))
+document.getElementById("view-desktop").addEventListener("click", () => setView("desktop"))
+
+const PAGES = [
+  ["accueil", "Accueil"],
+  ["accueil--menu", "Menu"],
+  ["accueil--recherche", "Recherche"],
+  ["histoires", "Histoires"],
+  ["billet-ocean-liberty", "Billet"],
+  ["collections", "Collections"],
+  ["collection-en-mer", "En mer"],
+  ["carte", "La carte"],
+  ["jeunesse", "Jeunesse"],
+  ["jeu-puzzle-rade", "Puzzle"],
+]
+const WIDTHS = ["320", "768", "1024", "1280", "1903"]
+const PROTO_CAPTURE = { "768": "767", "1024": "1023" }
+const MARGINS_KEY = "yroise-revue-margins"
+function protoWidth(value) { return PROTO_CAPTURE[value] || value }
+let margins = {}
+const NOTES = {
+  accueil: `<h1>Accueil</h1>
+    <h2>Hero</h2>
+    <ul>
+      <li>Dès 768, visuel plus haut : les blocs suivants démarrent plus bas</li>
+      <li>Prototype : 192&nbsp;px sous 1024, 512&nbsp;px dès 1024</li>
+    </ul>
+    <h2>La trouvaille</h2>
+    <ul>
+      <li>768 : empilée des deux côtés</li>
+      <li>1024 : côte à côte des deux côtés</li>
+      <li>1280 et 1903 : image plus petite, texte plus étroit</li>
+    </ul>
+    <h2>Carrousel Histoires</h2>
+    <ul>
+      <li>Titres sur 3 lignes, au lieu de 2</li>
+      <li>Extraits jusqu’à 4 lignes, souvent sans troncature</li>
+      <li>320 : image plus près des bords</li>
+      <li>1903 : une carte de plus à l’écran</li>
+      <li>Compteur 01–03 absent</li>
+    </ul>
+    <h2>Carrousel Collections</h2>
+    <ul>
+      <li>Cercles sans image</li>
+      <li>Une pastille de plus à l’écran</li>
+      <li>Compteur 1/8 au lieu de 01–08</li>
+    </ul>`,
+  histoires: `<h1>Histoires</h1>
+    <h2>Grille</h2>
+    <ul>
+      <li>768 : 1 colonne des deux côtés</li>
+      <li>1024 : 2 colonnes des deux côtés</li>
+      <li>Dès 1280 : 3 colonnes</li>
+    </ul>
+    <h2>Troncatures</h2>
+    <ul>
+      <li>Titres prévus sur 2 lignes</li>
+      <li>320 : «&nbsp;Marcel Boriès…&nbsp;» entier (prototype : «&nbsp;verre sur…&nbsp;»)</li>
+      <li>Extrait de la une : 4 lignes en mobile, 3 dès 768</li>
+      <li>320 : extrait coupé plus bas</li>
+    </ul>
+    <h2>La une</h2>
+    <ul>
+      <li>320 : image plus près des bords du bandeau</li>
+      <li>768 : empilée des deux côtés</li>
+      <li>1024 : prototype en carte horizontale, intégration encore empilée</li>
+      <li>1280 et 1903 : image plus petite, plus de noir autour, texte plus éloigné</li>
+    </ul>`,
+  collections: `<h1>Collections</h1>
+    <h2>Grille</h2>
+    <ul>
+      <li>768 : 1 colonne des deux côtés</li>
+      <li>1024 : 2 colonnes des deux côtés</li>
+      <li>Dès 1280 : 3 colonnes</li>
+    </ul>
+    <h2>Cartes</h2>
+    <ul>
+      <li>Extraits longs coupés vers 4 lignes</li>
+      <li>Texte de démo plus long : le bouton descend</li>
+      <li>Pastilles et espacement à caler</li>
+    </ul>`,
+  carte: `<h1>La carte</h1>
+    <ul>
+      <li>Pas pleine hauteur : le footer suit tout de suite</li>
+      <li>Carte Google, centrée hors de Brest</li>
+      <li>Marqueurs Google par défaut</li>
+      <li>Prototype : uMap plein écran</li>
+    </ul>`,
+  "billet-ocean-liberty": `<h1>Billet</h1>
+    <ul>
+      <li>Image et légende juste après le titre</li>
+      <li>Prototype : chapô au-dessus de l’image</li>
+      <li>Visuel plus haut et plus large</li>
+    </ul>`,
+  "accueil--recherche": `<h1>Recherche</h1>
+    <ul>
+      <li>Composition alignée : champ, liens, Bretania, Mille Feuilles</li>
+      <li>Placeholder : «&nbsp;find a document…&nbsp;»</li>
+      <li>Prototype : «&nbsp;Trouver un document&nbsp;»</li>
+    </ul>`,
+  "accueil--menu": `<h1>Menu</h1>
+    <ul>
+      <li>Mêmes entrées, collections dépliées, FR/BR</li>
+      <li>Titres plus grands, plus espacés</li>
+      <li>«&nbsp;Carte interactive&nbsp;» sur deux lignes</li>
+      <li>Croix de fermeture dans un cercle</li>
+    </ul>`,
+  jeunesse: `<h1>Jeunesse</h1>
+    <ul>
+      <li>Grille alignée</li>
+      <li>Doublons titrés «&nbsp;(Copy)&nbsp;»</li>
+      <li>Puzzle : «&nbsp;Découvrir&nbsp;» (prototype : «&nbsp;Jouer&nbsp;»)</li>
+      <li>Titre «&nbsp;(Copy) (Copy)&nbsp;» sur 3 lignes, sans troncature</li>
+      <li>Carte plus haute, bouton plus bas</li>
+    </ul>`,
+  "collection-en-mer": `<h1>En mer</h1>
+    <ul>
+      <li>Pas de chapô sous le titre</li>
+      <li>Signature et bouton à la place</li>
+      <li>Visuel plus grand, moins de marge</li>
+    </ul>`,
+  "jeu-puzzle-rade": `<h1>Puzzle</h1>
+    <ul>
+      <li>Chapô absent sous le titre</li>
+      <li>Cadre plus étroit</li>
+      <li>Plus de marge sur les côtés</li>
+    </ul>`,
+}
+
+const pagesEl = document.getElementById("pages")
+const widthsEl = document.getElementById("widths")
+const imgProto = document.getElementById("img-proto")
+const imgDev = document.getElementById("img-dev")
+const scrollProto = document.getElementById("scroll-proto")
+const scrollDev = document.getElementById("scroll-dev")
+const ZOOM_KEY = "yroise-revue-zoom"
+const ZOOM_MIN = 10
+const ZOOM_MAX = 200
+const ZOOM_STEP = 5
+let sections = {}
+let width = "768"
+let page = "accueil"
+let zoom = Number(sessionStorage.getItem(ZOOM_KEY)) || null
+
+pagesEl.innerHTML = `<p>Pages</p>` +
+  PAGES.map(([id, label]) => `<button type="button" data-page="${id}">${label}</button>`).join("")
+
+function widthsFor(id) {
+  return WIDTHS.filter((w) => sections[w] && sections[w][id])
+}
+
+function readHash() {
+  const raw = location.hash.replace("#", "")
+  const cut = raw.indexOf("-")
+  if (cut < 0) return
+  const w = raw.slice(0, cut)
+  const name = raw.slice(cut + 1)
+  if (WIDTHS.includes(w) && PAGES.some(([id]) => id === name)) {
+    width = w
+    page = name
+  }
+}
+
+function renderNav() {
+  for (const button of pagesEl.querySelectorAll("button")) {
+    if (button.dataset.page === page) button.setAttribute("aria-current", "page")
+    else button.removeAttribute("aria-current")
+  }
+  const available = widthsFor(page)
+  widthsEl.innerHTML = available.map((w) =>
+    `<button type="button" data-width="${w}" aria-pressed="${w === width ? "true" : "false"}">${w}</button>`
+  ).join("")
+  document.getElementById("note").innerHTML = NOTES[page] || ""
+}
+
+function fitScale() {
+  const stage = document.querySelector(".stage")
+  const avail = stage.clientWidth - 16 - 24
+  const pw = imgProto.naturalWidth || 0
+  const dw = imgDev.naturalWidth || 0
+  if (!pw || !dw || pw + dw <= avail) return 1
+  return avail / (pw + dw)
+}
+
+function fit() {
+  const pw = imgProto.naturalWidth || 0
+  const dw = imgDev.naturalWidth || 0
+  const scale = zoom == null ? fitScale() : zoom / 100
+  if (pw) imgProto.style.width = Math.round(pw * scale) + "px"
+  if (dw) imgDev.style.width = Math.round(dw * scale) + "px"
+  const percent = Math.round(scale * 100)
+  const input = document.getElementById("zoom-input")
+  if (document.activeElement !== input) input.value = percent
+  document.getElementById("label-proto").textContent = `Prototype · ${protoWidth(width)} px`
+  document.getElementById("label-dev").textContent = `Intégration · ${width} px`
+  document.getElementById("offset").textContent = PROTO_CAPTURE[width]
+    ? `capturé à ${protoWidth(width)}, juste avant le seuil`
+    : ""
+  renderMargins()
+}
+
+function renderMargins() {
+  const layer = document.getElementById("margins")
+  const nw = imgProto.naturalWidth
+  const nh = imgProto.naturalHeight
+  const regions = (margins[width] && margins[width][page]) || []
+  if (!nw || !nh || !regions.length) {
+    layer.innerHTML = ""
+    return
+  }
+  layer.innerHTML = regions.map((region) => {
+    const label = region.label ? `<b>${region.label}</b>` : ""
+    return `<span class="edge-${region.edge}" style="left:${(region.x / nw) * 100}%;top:${(region.y / nh) * 100}%;width:${(region.w / nw) * 100}%;height:${(region.h / nh) * 100}%">${label}</span>`
+  }).join("")
+}
+
+function applyMarginsState() {
+  const on = sessionStorage.getItem(MARGINS_KEY) !== "0"
+  document.body.classList.toggle("show-margins", on)
+  const button = document.getElementById("margins-toggle")
+  button.setAttribute("aria-pressed", on ? "true" : "false")
+  button.setAttribute("aria-label", on ? "Masquer les marges" : "Afficher les marges")
+}
+
+function setZoom(next) {
+  zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next)))
+  sessionStorage.setItem(ZOOM_KEY, String(zoom))
+  fit()
+}
+
+function show() {
+  const available = widthsFor(page)
+  if (!available.includes(width)) width = available[0] || "320"
+  history.replaceState(null, "", `#${width}-${page}`)
+  renderNav()
+  let pending = 2
+  const done = () => { if (--pending === 0) fit() }
+  imgProto.onload = done
+  imgDev.onload = done
+  document.getElementById("margins").innerHTML = ""
+  imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=2`
+  imgDev.src = `../${width}/${page}.png`
+  scrollProto.scrollTop = 0
+  scrollDev.scrollTop = 0
+}
+
+pagesEl.addEventListener("click", (event) => {
+  const button = event.target.closest("button")
+  if (!button) return
+  page = button.dataset.page
+  show()
+})
+widthsEl.addEventListener("click", (event) => {
+  const button = event.target.closest("button")
+  if (!button) return
+  width = button.dataset.width
+  show()
+})
+document.getElementById("reset").addEventListener("click", () => {
+  scrollProto.scrollTop = 0
+  scrollDev.scrollTop = 0
+})
+document.getElementById("zoom-out").addEventListener("click", () => {
+  setZoom((zoom == null ? Math.round(fitScale() * 100) : zoom) - ZOOM_STEP)
+})
+document.getElementById("zoom-in").addEventListener("click", () => {
+  setZoom((zoom == null ? Math.round(fitScale() * 100) : zoom) + ZOOM_STEP)
+})
+document.getElementById("zoom-input").addEventListener("change", (event) => {
+  const value = Number(event.target.value)
+  if (!value) return
+  setZoom(value)
+})
+document.getElementById("margins-toggle").addEventListener("click", () => {
+  const on = !document.body.classList.contains("show-margins")
+  document.body.classList.toggle("show-margins", on)
+  sessionStorage.setItem(MARGINS_KEY, on ? "1" : "0")
+  applyMarginsState()
+})
+document.getElementById("notes-toggle").addEventListener("click", () => {
+  const closed = document.body.classList.toggle("notes-closed")
+  const button = document.getElementById("notes-toggle")
+  button.setAttribute("aria-expanded", closed ? "false" : "true")
+  button.setAttribute("aria-label", closed ? "Ouvrir les notes" : "Fermer les notes")
+  requestAnimationFrame(fit)
+})
+window.addEventListener("resize", fit)
+
+readHash()
+applyMarginsState()
+Promise.allSettled([
+  fetch("sections.json").then((res) => res.json()),
+  fetch("margins.json").then((res) => res.json()),
+]).then((results) => {
+  if (results[0].status === "fulfilled") sections = results[0].value
+  if (results[1].status === "fulfilled") margins = results[1].value
+  if (!widthsFor(page).includes(width)) width = widthsFor(page)[0] || width
+  show()
+})
+</script>
+</body>
+</html>

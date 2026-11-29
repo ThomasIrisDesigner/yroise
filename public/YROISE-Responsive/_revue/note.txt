@@ -1,0 +1,24 @@
+Merci pour les captures. J’ai comparé chaque page au prototype, aux mêmes largeurs (320, 768, 1024, 1280 et 1903). Sur les planches, le prototype est à gauche et l’intégration à droite.
+
+La structure suit le prototype : mêmes pages, même enchaînement à l’accueil, menu mobile complet, recherche au bon endroit, pastilles de collections, bandeau Jeunesse. À 1280 et à 1903, la navigation desktop est en place.
+
+Quelques écarts de mise en page, surtout sur les paliers :
+
+1. Navigation. Jusqu’à 1024, le header reste en hamburger (loupe + menu). Dans le prototype, les liens Histoires, Collections, Carte, Jeunesse et le choix FR/BR sont là dès 1024. À 1280, c’est aligné. Voir 1024 / accueil.
+
+2. Accueil, hero. À partir de 768, le visuel est plus haut que dans le prototype, donc La trouvaille et les blocs suivants démarrent plus bas. À 768, La trouvaille est encore en une colonne (image, puis texte), alors qu’elle est déjà côte à côte dans le prototype. Voir 768 / accueil.
+
+3. Histoires, liste. À 768, la première carte est encore empilée (grande image, texte dessous) et la grille en dessous est sur une colonne. Le prototype est déjà en carte horizontale, puis deux colonnes. À 1024, la grille intégrée est sur deux colonnes, le prototype sur trois. À 1280, c’est aligné. Voir 768 / histoires et 1024 / histoires.
+
+4. Collections. Même décalage : une colonne en 768 (prototype : deux), deux colonnes en 1024 (prototype : trois), trois colonnes à partir de 1280. Voir 768 / collections et 1024 / collections.
+
+5. La carte. Le bloc ne prend pas toute la hauteur de l’écran : le footer arrive juste en dessous, à toutes les largeurs. Le fond affiché est une carte Google, centrée hors de Brest. Le prototype est un uMap plein écran. Voir 320 / carte et 1280 / carte.
+
+6. Billet Océan Liberty. Le chapô est au-dessus de l’image dans le prototype. Dans l’intégration, l’image et sa légende viennent juste après le titre et la signature. Voir 1024 / billet-ocean-liberty.
+
+Deux détails plus légers :
+
+- Le champ de recherche affiche « find a document… ». Le prototype est en français (« Trouver un document »). Voir 1280 / accueil--recherche.
+- En Jeunesse, plusieurs cartes sont des doublons titrés « (Copy) », et le puzzle propose « Découvrir » là où le prototype dit « Jouer ». Voir 1280 / jeunesse.
+
+Les textes réels et la direction artistique ne sont pas en jeu : le prototype reste un wireframe sur ces points.
