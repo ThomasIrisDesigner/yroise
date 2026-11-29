@@ -3,7 +3,6 @@ import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { PrototypeChromeFrame } from '@/components/features/PrototypeChromeBar'
-import { PROJECT_DISPLAY_NAME } from '@/config/project'
 import { HISTOIRES_LIST } from '@/data/histoires'
 import { JEUNESSE_LIST } from '@/data/jeunesse'
 import {
