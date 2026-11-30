@@ -167,11 +167,24 @@
   .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .pane-label {
     flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 6px;
     font-size: 12px;
     font-weight: 700;
     color: #334155;
   }
+  .replace {
+    margin-left: auto;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+  }
+  .replace:hover { color: #0f172a; }
+  .replace input { display: none; }
+  #replace-status { font-weight: 500; color: #64748b; }
+  #capture-date { font-size: 10px; font-weight: 400; color: #94a3b8; }
   .col {
     flex: 1;
     min-height: 0;
@@ -314,7 +327,14 @@
       <div class="col" id="scroll-proto"><div class="shot"><img id="img-proto" alt="Prototype"><div class="margin-layer" id="margins"></div><div class="gap-layer" id="gaps"></div></div></div>
     </div>
     <div class="pane">
-      <div class="pane-label" id="label-dev">Intégration</div>
+      <div class="pane-label">
+        <span id="label-dev">Intégration</span>
+        <span id="capture-date"></span>
+        <span id="replace-status"></span>
+        <label class="replace">Remplacer
+          <input id="replace-capture" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+      </div>
       <div class="col" id="scroll-dev"><img id="img-dev" alt="Intégration"></div>
     </div>
   </div>
@@ -349,6 +369,7 @@ const GAPS_KEY = "yroise-revue-gaps"
 function protoWidth(value) { return PROTO_CAPTURE[value] || value }
 let margins = {}
 let gaps = {}
+let captures = {}
 const NOTES = {
   accueil: `<h1>Accueil</h1>
     <h2>Seuils</h2>
@@ -581,6 +602,34 @@ function setZoom(next) {
   fit()
 }
 
+function formatUpdated(stamp) {
+  const date = new Date(stamp)
+  if (Number.isNaN(date.getTime())) return ""
+  const text = date.toLocaleString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+  return `màj ${text}`
+}
+
+function showCaptureDate(stamp) {
+  const el = document.getElementById("capture-date")
+  if (stamp) {
+    el.textContent = formatUpdated(stamp)
+    return
+  }
+  el.textContent = ""
+  const key = `${width}/${page}`
+  fetch(`../${width}/${page}.png`, { method: "HEAD" }).then((res) => {
+    if (`${width}/${page}` !== key) return
+    const modified = res.headers.get("last-modified")
+    if (modified && !captures[key]) el.textContent = formatUpdated(modified)
+  }).catch(() => {})
+}
+
 function show() {
   const available = widthsFor(page)
   if (!available.includes(width)) width = available[0] || "320"
@@ -593,7 +642,10 @@ function show() {
   document.getElementById("margins").innerHTML = ""
   document.getElementById("gaps").innerHTML = ""
   imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=2`
-  imgDev.src = `../${width}/${page}.png`
+  const capture = captures[`${width}/${page}`]
+  imgDev.src = capture ? capture.url : `../${width}/${page}.png`
+  document.getElementById("replace-status").textContent = ""
+  showCaptureDate(capture ? capture.updatedAt : null)
   scrollProto.scrollTop = 0
   scrollDev.scrollTop = 0
 }
@@ -637,6 +689,35 @@ document.getElementById("gaps-toggle").addEventListener("click", () => {
   sessionStorage.setItem(GAPS_KEY, on ? "1" : "0")
   applyGapsState()
 })
+document.getElementById("replace-capture").addEventListener("change", async (event) => {
+  const file = event.target.files && event.target.files[0]
+  event.target.value = ""
+  const status = document.getElementById("replace-status")
+  if (!file) return
+  if (file.size > 4 * 1024 * 1024) {
+    status.textContent = "L’image dépasse 4 Mo"
+    return
+  }
+  status.textContent = "Envoi…"
+  const body = new FormData()
+  body.append("width", width)
+  body.append("page", page)
+  body.append("file", file)
+  try {
+    const res = await fetch("/api/revue-captures", { method: "POST", body })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      status.textContent = data.error || "Envoi impossible"
+      return
+    }
+    captures[data.key] = { url: data.url, updatedAt: data.updatedAt }
+    imgDev.src = data.url
+    showCaptureDate(data.updatedAt)
+    status.textContent = "Remplacée"
+  } catch {
+    status.textContent = "Envoi impossible"
+  }
+})
 document.getElementById("notes-toggle").addEventListener("click", () => {
   const closed = document.body.classList.toggle("notes-closed")
   const button = document.getElementById("notes-toggle")
@@ -653,10 +734,12 @@ Promise.allSettled([
   fetch("sections.json").then((res) => res.json()),
   fetch("margins.json").then((res) => res.json()),
   fetch("gaps.json").then((res) => res.json()),
+  fetch("/api/revue-captures", { cache: "no-store" }).then((res) => (res.ok ? res.json() : {})),
 ]).then((results) => {
   if (results[0].status === "fulfilled") sections = results[0].value
   if (results[1].status === "fulfilled") margins = results[1].value
   if (results[2].status === "fulfilled") gaps = results[2].value
+  if (results[3].status === "fulfilled") captures = results[3].value || {}
   if (!widthsFor(page).includes(width)) width = widthsFor(page)[0] || width
   show()
 })
