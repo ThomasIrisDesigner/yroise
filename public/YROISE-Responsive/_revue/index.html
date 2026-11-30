@@ -239,7 +239,7 @@
   }
 </style>
 </head>
-<body class="notes-closed show-margins">
+<body class="notes-closed">
 <header class="chrome">
   <div class="chrome-inner">
     <a class="chrome-title" href="/prototype">Thomas Iris. Designer — YROISE</a>
@@ -277,7 +277,7 @@
       </label>
       <button type="button" id="zoom-in" aria-label="Augmenter le zoom">+</button>
     </div>
-    <button type="button" id="margins-toggle" aria-pressed="true" aria-label="Masquer les marges">
+    <button type="button" id="margins-toggle" aria-pressed="false" aria-label="Afficher les marges">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"/>
         <rect x="4.5" y="4.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/>
@@ -525,7 +525,7 @@ function renderMargins() {
 }
 
 function applyMarginsState() {
-  const on = sessionStorage.getItem(MARGINS_KEY) !== "0"
+  const on = sessionStorage.getItem(MARGINS_KEY) === "1"
   document.body.classList.toggle("show-margins", on)
   const button = document.getElementById("margins-toggle")
   button.setAttribute("aria-pressed", on ? "true" : "false")
