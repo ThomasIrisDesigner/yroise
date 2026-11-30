@@ -137,7 +137,8 @@
   .zoom input::-webkit-outer-spin-button,
   .zoom input::-webkit-inner-spin-button { appearance: none; margin: 0; }
   .toolbar button#notes-toggle,
-  .toolbar button#margins-toggle {
+  .toolbar button#margins-toggle,
+  .toolbar button#gaps-toggle {
     display: flex;
     border: 0;
     background: transparent;
@@ -146,9 +147,11 @@
     color: #94a3b8;
   }
   .toolbar button#notes-toggle:hover,
-  .toolbar button#margins-toggle:hover { color: #334155; background: #e2e8f0; }
+  .toolbar button#margins-toggle:hover,
+  .toolbar button#gaps-toggle:hover { color: #334155; background: #e2e8f0; }
   .toolbar button#notes-toggle[aria-expanded="true"],
-  .toolbar button#margins-toggle[aria-pressed="true"] {
+  .toolbar button#margins-toggle[aria-pressed="true"],
+  .toolbar button#gaps-toggle[aria-pressed="true"] {
     background: transparent;
     color: #334155;
     border-color: transparent;
@@ -196,14 +199,15 @@
   .col::-webkit-scrollbar-corner { background: transparent; }
   .col img { display: block; height: auto; background: white; }
   .shot { position: relative; width: fit-content; line-height: 0; }
-  .margin-layer { position: absolute; inset: 0; pointer-events: none; }
+  .margin-layer, .gap-layer { position: absolute; inset: 0; pointer-events: none; }
   body:not(.show-margins) .margin-layer { display: none; }
-  .margin-layer span {
+  body:not(.show-gaps) .gap-layer { display: none; }
+  .margin-layer span, .gap-layer span {
     position: absolute;
     background: rgb(148 163 184 / 0.32);
     box-shadow: inset 0 0 0 1px rgb(148 163 184 / 0.7);
   }
-  .margin-layer b {
+  .margin-layer b, .gap-layer b {
     position: absolute;
     font-size: 11px;
     font-weight: 600;
@@ -214,10 +218,19 @@
     padding: 1px 3px;
     border-radius: 2px;
   }
-  .margin-layer .edge-left b { left: 2px; top: 6px; }
+  .margin-layer .edge-left b, .gap-layer .edge-v b { left: 2px; top: 6px; }
   .margin-layer .edge-right b { right: 2px; top: 6px; }
   .margin-layer .edge-top b,
   .margin-layer .edge-bottom b { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .gap-layer .edge-h { container-type: size; }
+  .gap-layer .edge-h b {
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: min(11px, 75cqh);
+    line-height: 1;
+    padding: 0 2px;
+  }
   aside {
     overflow: auto;
     background: white;
@@ -283,6 +296,12 @@
         <rect x="4.5" y="4.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/>
       </svg>
     </button>
+    <button type="button" id="gaps-toggle" aria-pressed="false" aria-label="Afficher les gouttières">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.5" y="3" width="4.5" height="10" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <rect x="10" y="3" width="4.5" height="10" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </button>
     <button type="button" id="notes-toggle" aria-expanded="false" aria-label="Ouvrir les notes">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -292,7 +311,7 @@
   <div class="stage">
     <div class="pane">
       <div class="pane-label" id="label-proto">Prototype</div>
-      <div class="col" id="scroll-proto"><div class="shot"><img id="img-proto" alt="Prototype"><div class="margin-layer" id="margins"></div></div></div>
+      <div class="col" id="scroll-proto"><div class="shot"><img id="img-proto" alt="Prototype"><div class="margin-layer" id="margins"></div><div class="gap-layer" id="gaps"></div></div></div>
     </div>
     <div class="pane">
       <div class="pane-label" id="label-dev">Intégration</div>
@@ -326,114 +345,114 @@ const PAGES = [
 const WIDTHS = ["320", "768", "1024", "1280", "1903"]
 const PROTO_CAPTURE = { "768": "767", "1024": "1023" }
 const MARGINS_KEY = "yroise-revue-margins"
+const GAPS_KEY = "yroise-revue-gaps"
 function protoWidth(value) { return PROTO_CAPTURE[value] || value }
 let margins = {}
+let gaps = {}
 const NOTES = {
   accueil: `<h1>Accueil</h1>
+    <h2>Seuils</h2>
+    <ul>
+      <li>min-width 768 et min-width 1024</li>
+      <li>À 768&nbsp;px et 1024&nbsp;px pile, le prototype a déjà changé d’état</li>
+    </ul>
     <h2>Hero</h2>
     <ul>
-      <li>Dès 768, visuel plus haut : les blocs suivants démarrent plus bas</li>
-      <li>Prototype : 192&nbsp;px sous 1024, 512&nbsp;px dès 1024</li>
+      <li>Hauteur : 192&nbsp;px sous 1024, 512&nbsp;px dès 1024</li>
     </ul>
     <h2>La trouvaille</h2>
     <ul>
-      <li>768 : empilée des deux côtés</li>
-      <li>1024 : côte à côte des deux côtés</li>
-      <li>1280 et 1903 : image plus petite, texte plus étroit</li>
+      <li>Côte à côte dès 768, écart image / texte 40&nbsp;px</li>
+      <li>Dès 1024, écart 80&nbsp;px</li>
+      <li>Dès 1281, texte à 80&nbsp;px sous le haut</li>
+      <li>Image : ratio 587 / 440</li>
+      <li>Marges latérales 72&nbsp;px dès 768</li>
     </ul>
     <h2>Carrousel Histoires</h2>
     <ul>
-      <li>Titres sur 3 lignes, au lieu de 2</li>
-      <li>Extraits jusqu’à 4 lignes, souvent sans troncature</li>
-      <li>320 : image plus près des bords</li>
-      <li>1903 : une carte de plus à l’écran</li>
-      <li>Compteur 01–03 absent</li>
+      <li>Carte 310&nbsp;px, écart 40&nbsp;px dès 768, 56&nbsp;px dès 1024</li>
+      <li>Départ à 72&nbsp;px du bord gauche, pas de marge à droite</li>
+      <li>Titre 22&nbsp;px, 2 lignes</li>
+      <li>Extrait 16&nbsp;px, 2 lignes</li>
+      <li>Image pleine largeur de la carte</li>
+      <li>Compteur deux chiffres : 01 - 03</li>
     </ul>
     <h2>Carrousel Collections</h2>
     <ul>
-      <li>Cercles sans image</li>
-      <li>Une pastille de plus à l’écran</li>
-      <li>Compteur 1/8 au lieu de 01–08</li>
+      <li>Hublot 198&nbsp;px sous 768, 280&nbsp;px dès 768, bordure 9&nbsp;px, avec image</li>
+      <li>Carte 310&nbsp;px, écart 40&nbsp;px dès 768, 56&nbsp;px dès 1024</li>
+      <li>Compteur deux chiffres : 01 - 08</li>
     </ul>`,
   histoires: `<h1>Histoires</h1>
     <h2>Grille</h2>
     <ul>
-      <li>768 : 1 colonne des deux côtés</li>
-      <li>1024 : 2 colonnes des deux côtés</li>
-      <li>Dès 1280 : 3 colonnes</li>
+      <li>1 colonne sous 768, 2 dès 768, 3 dès 1024</li>
+      <li>Écart 40&nbsp;px dès 768, 40&nbsp;px / 64&nbsp;px dès 1024</li>
+      <li>Carte 310&nbsp;px sous 480, 480&nbsp;px jusqu’à 767, puis largeur de colonne</li>
     </ul>
     <h2>Troncatures</h2>
     <ul>
-      <li>Titres prévus sur 2 lignes</li>
-      <li>320 : «&nbsp;Marcel Boriès…&nbsp;» entier (prototype : «&nbsp;verre sur…&nbsp;»)</li>
-      <li>Extrait de la une : 4 lignes en mobile, 3 dès 768</li>
-      <li>320 : extrait coupé plus bas</li>
+      <li>Titre : 2 lignes</li>
+      <li>Extrait de grille : 4 lignes</li>
+      <li>Extrait de la une : 4 lignes sous 768, 3 dès 768</li>
     </ul>
     <h2>La une</h2>
     <ul>
-      <li>320 : image plus près des bords du bandeau</li>
-      <li>768 : empilée des deux côtés</li>
-      <li>1024 : prototype en carte horizontale, intégration encore empilée</li>
-      <li>1280 et 1903 : image plus petite, plus de noir autour, texte plus éloigné</li>
+      <li>Carte horizontale dès 768, écart 40&nbsp;px</li>
+      <li>Image 47,5&nbsp;% de la carte, max 608&nbsp;px</li>
+      <li>Dès 1024 : écart 80&nbsp;px, marges latérales 120&nbsp;px</li>
     </ul>`,
   collections: `<h1>Collections</h1>
     <h2>Grille</h2>
     <ul>
-      <li>768 : 1 colonne des deux côtés</li>
-      <li>1024 : 2 colonnes des deux côtés</li>
-      <li>Dès 1280 : 3 colonnes</li>
+      <li>1 colonne sous 768, 2 dès 768, 3 dès 1024</li>
+      <li>Écart 56&nbsp;px / 40&nbsp;px dès 768, 72&nbsp;px / 64&nbsp;px dès 1024</li>
     </ul>
     <h2>Cartes</h2>
     <ul>
-      <li>Extraits longs coupés vers 4 lignes</li>
-      <li>Texte de démo plus long : le bouton descend</li>
-      <li>Pastilles et espacement à caler</li>
+      <li>Hublot 224&nbsp;px, bordure 9&nbsp;px</li>
+      <li>Extrait : 4 lignes, centré</li>
+      <li>Bouton aligné en bas de la carte</li>
     </ul>`,
   carte: `<h1>La carte</h1>
     <ul>
-      <li>Pas pleine hauteur : le footer suit tout de suite</li>
-      <li>Carte Google, centrée hors de Brest</li>
-      <li>Marqueurs Google par défaut</li>
-      <li>Prototype : uMap plein écran</li>
+      <li>Pleine hauteur sous le header, le footer ne remonte pas</li>
+      <li>uMap, centrée sur Brest</li>
     </ul>`,
   "billet-ocean-liberty": `<h1>Billet</h1>
     <ul>
-      <li>Image et légende juste après le titre</li>
-      <li>Prototype : chapô au-dessus de l’image</li>
-      <li>Visuel plus haut et plus large</li>
+      <li>Chapô au-dessus de l’image</li>
+      <li>Image : ratio 310 / 174, max 1600&nbsp;px</li>
+      <li>Marges 16&nbsp;px sous 768, 72&nbsp;px dès 768</li>
+      <li>Colonne de texte 792&nbsp;px, en-tête 1128&nbsp;px</li>
     </ul>`,
   "accueil--recherche": `<h1>Recherche</h1>
     <ul>
-      <li>Composition alignée : champ, liens, Bretania, Mille Feuilles</li>
-      <li>Placeholder : «&nbsp;find a document…&nbsp;»</li>
-      <li>Prototype : «&nbsp;Trouver un document&nbsp;»</li>
+      <li>Placeholder : «&nbsp;Trouver un document&nbsp;»</li>
     </ul>`,
   "accueil--menu": `<h1>Menu</h1>
     <ul>
-      <li>Mêmes entrées, collections dépliées, FR/BR</li>
-      <li>Titres plus grands, plus espacés</li>
-      <li>«&nbsp;Carte interactive&nbsp;» sur deux lignes</li>
-      <li>Croix de fermeture dans un cercle</li>
+      <li>Titres 19&nbsp;px sous 520, 32&nbsp;px de 520 à 1023</li>
+      <li>Écart 32&nbsp;px sous 520, 64&nbsp;px de 520 à 1023</li>
+      <li>Fermeture : icône 24&nbsp;px, sans cercle</li>
     </ul>`,
   jeunesse: `<h1>Jeunesse</h1>
     <ul>
-      <li>Grille alignée</li>
-      <li>Doublons titrés «&nbsp;(Copy)&nbsp;»</li>
-      <li>Puzzle : «&nbsp;Découvrir&nbsp;» (prototype : «&nbsp;Jouer&nbsp;»)</li>
-      <li>Titre «&nbsp;(Copy) (Copy)&nbsp;» sur 3 lignes, sans troncature</li>
-      <li>Carte plus haute, bouton plus bas</li>
+      <li>Même grille que Histoires : 2 colonnes dès 768, 3 dès 1024</li>
+      <li>Titre : 2 lignes</li>
+      <li>Bouton : «&nbsp;Jouer&nbsp;»</li>
     </ul>`,
   "collection-en-mer": `<h1>En mer</h1>
     <ul>
-      <li>Pas de chapô sous le titre</li>
-      <li>Signature et bouton à la place</li>
-      <li>Visuel plus grand, moins de marge</li>
+      <li>Chapô sous le titre, avant l’image</li>
+      <li>Image : ratio 310 / 174, max 1600&nbsp;px</li>
+      <li>Marges 16&nbsp;px sous 768, 72&nbsp;px dès 768</li>
     </ul>`,
   "jeu-puzzle-rade": `<h1>Puzzle</h1>
     <ul>
-      <li>Chapô absent sous le titre</li>
-      <li>Cadre plus étroit</li>
-      <li>Plus de marge sur les côtés</li>
+      <li>Chapô sous le titre</li>
+      <li>Cadre : ratio 16 / 10, dans la colonne 792&nbsp;px</li>
+      <li>Marges 16&nbsp;px sous 768, 72&nbsp;px dès 768</li>
     </ul>`,
 }
 
@@ -507,6 +526,7 @@ function fit() {
     ? `capturé à ${protoWidth(width)}, juste avant le seuil`
     : ""
   renderMargins()
+  renderGaps()
 }
 
 function renderMargins() {
@@ -524,12 +544,35 @@ function renderMargins() {
   }).join("")
 }
 
-function applyMarginsState() {
-  const on = sessionStorage.getItem(MARGINS_KEY) === "1"
-  document.body.classList.toggle("show-margins", on)
-  const button = document.getElementById("margins-toggle")
+function renderGaps() {
+  const layer = document.getElementById("gaps")
+  const nw = imgProto.naturalWidth
+  const nh = imgProto.naturalHeight
+  const regions = (gaps[width] && gaps[width][page]) || []
+  if (!nw || !nh || !regions.length) {
+    layer.innerHTML = ""
+    return
+  }
+  layer.innerHTML = regions.map((region) => {
+    const label = region.label ? `<b>${region.label}</b>` : ""
+    return `<span class="edge-${region.edge}" style="left:${(region.x / nw) * 100}%;top:${(region.y / nh) * 100}%;width:${(region.w / nw) * 100}%;height:${(region.h / nh) * 100}%">${label}</span>`
+  }).join("")
+}
+
+function applyOverlayState(key, bodyClass, buttonId, onLabel, offLabel) {
+  const on = sessionStorage.getItem(key) === "1"
+  document.body.classList.toggle(bodyClass, on)
+  const button = document.getElementById(buttonId)
   button.setAttribute("aria-pressed", on ? "true" : "false")
-  button.setAttribute("aria-label", on ? "Masquer les marges" : "Afficher les marges")
+  button.setAttribute("aria-label", on ? onLabel : offLabel)
+}
+
+function applyMarginsState() {
+  applyOverlayState(MARGINS_KEY, "show-margins", "margins-toggle", "Masquer les marges", "Afficher les marges")
+}
+
+function applyGapsState() {
+  applyOverlayState(GAPS_KEY, "show-gaps", "gaps-toggle", "Masquer les gouttières", "Afficher les gouttières")
 }
 
 function setZoom(next) {
@@ -548,6 +591,7 @@ function show() {
   imgProto.onload = done
   imgDev.onload = done
   document.getElementById("margins").innerHTML = ""
+  document.getElementById("gaps").innerHTML = ""
   imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=2`
   imgDev.src = `../${width}/${page}.png`
   scrollProto.scrollTop = 0
@@ -587,6 +631,12 @@ document.getElementById("margins-toggle").addEventListener("click", () => {
   sessionStorage.setItem(MARGINS_KEY, on ? "1" : "0")
   applyMarginsState()
 })
+document.getElementById("gaps-toggle").addEventListener("click", () => {
+  const on = !document.body.classList.contains("show-gaps")
+  document.body.classList.toggle("show-gaps", on)
+  sessionStorage.setItem(GAPS_KEY, on ? "1" : "0")
+  applyGapsState()
+})
 document.getElementById("notes-toggle").addEventListener("click", () => {
   const closed = document.body.classList.toggle("notes-closed")
   const button = document.getElementById("notes-toggle")
@@ -598,12 +648,15 @@ window.addEventListener("resize", fit)
 
 readHash()
 applyMarginsState()
+applyGapsState()
 Promise.allSettled([
   fetch("sections.json").then((res) => res.json()),
   fetch("margins.json").then((res) => res.json()),
+  fetch("gaps.json").then((res) => res.json()),
 ]).then((results) => {
   if (results[0].status === "fulfilled") sections = results[0].value
   if (results[1].status === "fulfilled") margins = results[1].value
+  if (results[2].status === "fulfilled") gaps = results[2].value
   if (!widthsFor(page).includes(width)) width = widthsFor(page)[0] || width
   show()
 })
