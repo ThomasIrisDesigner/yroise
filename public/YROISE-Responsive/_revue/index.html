@@ -370,6 +370,7 @@ function protoWidth(value) { return PROTO_CAPTURE[value] || value }
 let margins = {}
 let gaps = {}
 let captures = {}
+let fileDates = {}
 const NOTES = {
   accueil: `<h1>Accueil</h1>
     <h2>Seuils</h2>
@@ -617,17 +618,8 @@ function formatUpdated(stamp) {
 
 function showCaptureDate(stamp) {
   const el = document.getElementById("capture-date")
-  if (stamp) {
-    el.textContent = formatUpdated(stamp)
-    return
-  }
-  el.textContent = ""
-  const key = `${width}/${page}`
-  fetch(`../${width}/${page}.png`, { method: "HEAD" }).then((res) => {
-    if (`${width}/${page}` !== key) return
-    const modified = res.headers.get("last-modified")
-    if (modified && !captures[key]) el.textContent = formatUpdated(modified)
-  }).catch(() => {})
+  const known = stamp || fileDates[`${width}/${page}`]
+  el.textContent = known ? formatUpdated(known) : ""
 }
 
 function show() {
@@ -735,11 +727,13 @@ Promise.allSettled([
   fetch("margins.json").then((res) => res.json()),
   fetch("gaps.json").then((res) => res.json()),
   fetch("/api/revue-captures", { cache: "no-store" }).then((res) => (res.ok ? res.json() : {})),
+  fetch("capture-dates.json").then((res) => (res.ok ? res.json() : {})),
 ]).then((results) => {
   if (results[0].status === "fulfilled") sections = results[0].value
   if (results[1].status === "fulfilled") margins = results[1].value
   if (results[2].status === "fulfilled") gaps = results[2].value
   if (results[3].status === "fulfilled") captures = results[3].value || {}
+  if (results[4].status === "fulfilled") fileDates = results[4].value || {}
   if (!widthsFor(page).includes(width)) width = widthsFor(page)[0] || width
   show()
 })
