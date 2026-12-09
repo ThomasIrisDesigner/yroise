@@ -356,6 +356,7 @@ const PAGES = [
   ["accueil--recherche", "Recherche"],
   ["histoires", "Histoires"],
   ["billet-ocean-liberty", "Billet"],
+  ["informations-pratiques", "Annexe"],
   ["collections", "Collections"],
   ["collection-en-mer", "En mer"],
   ["carte", "La carte"],
@@ -448,6 +449,13 @@ const NOTES = {
       <li>Marges 16&nbsp;px sous 768, 72&nbsp;px dès 768</li>
       <li>Colonne de texte 792&nbsp;px, en-tête 1128&nbsp;px</li>
     </ul>`,
+  "informations-pratiques": `<h1>Page annexe</h1>
+    <ul>
+      <li>Informations pratiques, même gabarit que FAQ, Accessibilité et Mentions légales</li>
+      <li>Pas de chapô ni d’image d’en-tête</li>
+      <li>Titre et texte dans la même colonne, 792&nbsp;px</li>
+      <li>Marges 16&nbsp;px sous 768, 72&nbsp;px dès 768</li>
+    </ul>`,
   "accueil--recherche": `<h1>Recherche</h1>
     <ul>
       <li>Placeholder : «&nbsp;Trouver un document&nbsp;»</li>
@@ -529,8 +537,9 @@ function fitScale() {
   const avail = stage.clientWidth - 16 - 24
   const pw = imgProto.naturalWidth || 0
   const dw = imgDev.naturalWidth || 0
-  if (!pw || !dw || pw + dw <= avail) return 1
-  return avail / (pw + dw)
+  const right = dw || pw
+  if (!pw || !right || pw + right <= avail) return 1
+  return avail / (pw + right)
 }
 
 function fit() {
@@ -630,10 +639,20 @@ function show() {
   let pending = 2
   const done = () => { if (--pending === 0) fit() }
   imgProto.onload = done
-  imgDev.onload = done
+  imgDev.onload = () => {
+    imgDev.hidden = false
+    done()
+  }
+  imgDev.onerror = () => {
+    imgDev.onerror = null
+    imgDev.removeAttribute("src")
+    imgDev.hidden = true
+    document.getElementById("replace-status").textContent = "Pas encore de capture"
+    done()
+  }
   document.getElementById("margins").innerHTML = ""
   document.getElementById("gaps").innerHTML = ""
-  imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=2`
+  imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=6`
   const capture = captures[`${width}/${page}`]
   imgDev.src = capture ? capture.url : `../${width}/${page}.png`
   document.getElementById("replace-status").textContent = ""

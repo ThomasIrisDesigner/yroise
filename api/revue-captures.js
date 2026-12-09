@@ -7,6 +7,7 @@ const PAGES = new Set([
   "accueil--recherche",
   "histoires",
   "billet-ocean-liberty",
+  "informations-pratiques",
   "collections",
   "collection-en-mer",
   "carte",
