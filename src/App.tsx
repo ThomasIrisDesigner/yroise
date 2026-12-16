@@ -13,6 +13,7 @@ import { Home } from '@/pages/Home'
 import { InstitutionalPage } from '@/pages/InstitutionalPage'
 import { JeunesseDetail } from '@/pages/JeunesseDetail'
 import { JeunesseList } from '@/pages/JeunesseList'
+import { JeunesseListCircles } from '@/pages/JeunesseListCircles'
 
 export function App() {
   return (
@@ -76,6 +77,15 @@ export function App() {
         element={
           <PrototypeLayout>
             <JeunesseList />
+          </PrototypeLayout>
+        }
+      />
+
+      <Route
+        path="/jeunesse-2"
+        element={
+          <PrototypeLayout>
+            <JeunesseListCircles />
           </PrototypeLayout>
         }
       />

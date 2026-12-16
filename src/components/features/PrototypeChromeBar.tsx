@@ -43,6 +43,7 @@ export function PrototypeChromeBar({
   const { pathname } = useLocation()
   const onArborescence = pathname === '/arborescence'
   const onDesignSystem = pathname === '/design-system'
+  const onJeunesse2 = pathname === '/jeunesse-2'
   const mobileOn = highlightView && effectiveMode === 'mobile'
   const desktopOn = highlightView && effectiveMode === 'desktop'
 
@@ -102,6 +103,18 @@ export function PrototypeChromeBar({
                 className={cn(toolLinkClass, onArborescence && toolCurrentClass)}
               >
                 <FolderTree className="h-4 w-4" />
+              </Link>
+
+              <Link
+                to="/jeunesse-2"
+                aria-current={onJeunesse2 ? 'page' : undefined}
+                title="Jeunesse 2"
+                className={cn(
+                  'text-xs text-surface/70 hover:text-surface',
+                  onJeunesse2 && 'text-surface'
+                )}
+              >
+                J2
               </Link>
 
               <Link

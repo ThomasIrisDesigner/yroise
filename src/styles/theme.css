@@ -480,7 +480,8 @@ body {
  */
 .histoires-list-grid,
 .collections-list-grid,
-.jeunesse-list-grid {
+.jeunesse-list-grid,
+.jeunesse-circle-grid {
   list-style: none;
   margin: 0;
   display: flex;
@@ -494,7 +495,8 @@ body {
   padding-top: 8px;
 }
 
-.collections-list-grid {
+.collections-list-grid,
+.jeunesse-circle-grid {
   padding-top: 0;
 }
 
@@ -513,7 +515,8 @@ body {
 /* Les grilles gèrent elles-mêmes leur gouttière (40px), pas le PageContainer. */
 .histoires-list-main.page-container,
 .collections-list-main.page-container,
-.jeunesse-list-main.page-container {
+.jeunesse-list-main.page-container,
+.jeunesse-circle-main.page-container {
   padding-inline: 0;
 }
 
@@ -1242,13 +1245,15 @@ body {
   /* Pages liste — 2 colonnes tablet (768–1023) */
   [data-prototype-view='desktop'] .histoires-list-main.page-container,
   [data-prototype-view='desktop'] .collections-list-main.page-container,
-  [data-prototype-view='desktop'] .jeunesse-list-main.page-container {
+  [data-prototype-view='desktop'] .jeunesse-list-main.page-container,
+  [data-prototype-view='desktop'] .jeunesse-circle-main.page-container {
     padding-inline: var(--page-padding-x-lg);
   }
 
   [data-prototype-view='desktop'] .histoires-list-grid,
   [data-prototype-view='desktop'] .collections-list-grid,
-  [data-prototype-view='desktop'] .jeunesse-list-grid {
+  [data-prototype-view='desktop'] .jeunesse-list-grid,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 40px;
@@ -1257,7 +1262,8 @@ body {
     padding-inline: 0;
   }
 
-  [data-prototype-view='desktop'] .collections-list-grid {
+  [data-prototype-view='desktop'] .collections-list-grid,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid {
     gap: 56px 40px;
     align-items: stretch;
   }
@@ -1267,7 +1273,9 @@ body {
   [data-prototype-view='desktop'] .collections-list-grid-item,
   [data-prototype-view='desktop'] .collections-list-grid .collection-list-card,
   [data-prototype-view='desktop'] .jeunesse-list-grid-item,
-  [data-prototype-view='desktop'] .jeunesse-list-grid .jeunesse-list-card {
+  [data-prototype-view='desktop'] .jeunesse-list-grid .jeunesse-list-card,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid-item,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid .jeunesse-circle-card {
     width: 100%;
     max-width: none;
     padding-block: 0;
@@ -1501,14 +1509,16 @@ body {
 
   [data-prototype-view='desktop'] .histoires-list-grid,
   [data-prototype-view='desktop'] .collections-list-grid,
-  [data-prototype-view='desktop'] .jeunesse-list-grid {
+  [data-prototype-view='desktop'] .jeunesse-list-grid,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 40px 64px;
     padding-block: 56px 0;
   }
 
   /* Cards Collections : hublot + CTA → interligne vertical plus généreux. */
-  [data-prototype-view='desktop'] .collections-list-grid {
+  [data-prototype-view='desktop'] .collections-list-grid,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid {
     row-gap: 72px;
   }
 
@@ -1528,7 +1538,8 @@ body {
     letter-spacing: 0.22px;
   }
 
-  [data-prototype-view='desktop'] .collections-list-grid .collection-list-card-title {
+  [data-prototype-view='desktop'] .collections-list-grid .collection-list-card-title,
+  [data-prototype-view='desktop'] .jeunesse-circle-grid .jeunesse-circle-card-title {
     font-size: 1.375rem;
     font-weight: 600;
     line-height: 1.3;
@@ -1545,7 +1556,8 @@ body {
   [data-prototype-view='desktop'] .histoires-list-grid .card-cta-wrap .inline-flex,
   [data-prototype-view='desktop'] .jeunesse-list-grid .card-cta-wrap .inline-flex,
   [data-prototype-view='desktop'] .histoire-list-card--featured .card-cta-wrap .inline-flex,
-  [data-prototype-view='desktop'] .collection-list-card-cta .inline-flex {
+  [data-prototype-view='desktop'] .collection-list-card-cta .inline-flex,
+  [data-prototype-view='desktop'] .jeunesse-circle-card .inline-flex {
     height: 40px;
   }
 
