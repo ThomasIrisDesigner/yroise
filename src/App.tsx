@@ -91,6 +91,15 @@ export function App() {
       />
 
       <Route
+        path="/jeunesse-3"
+        element={
+          <PrototypeLayout>
+            <JeunesseListCircles fondRose />
+          </PrototypeLayout>
+        }
+      />
+
+      <Route
         path="/jeunesse/:slug"
         element={
           <PrototypeLayout>
