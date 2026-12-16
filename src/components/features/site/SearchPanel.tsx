@@ -25,12 +25,12 @@ const SEARCH_LINKS = [
 const EXTERNAL_RESOURCES = [
   {
     label: 'Bretania.bzh',
-    description: 'Collections numériques de toute la Bretagne',
+    description: 'Le portail des cultures de Bretagne',
     href: 'https://bretania.bzh',
   },
   {
     label: 'Mille Feuilles',
-    description: 'Articles sur le patrimoine écrit breton',
+    description: 'À la découverte du patrimoine écrit breton',
     href: '#',
   },
 ] as const

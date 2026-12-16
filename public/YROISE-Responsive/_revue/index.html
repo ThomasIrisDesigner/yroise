@@ -652,7 +652,7 @@ function show() {
   }
   document.getElementById("margins").innerHTML = ""
   document.getElementById("gaps").innerHTML = ""
-  imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=7`
+  imgProto.src = `proto/${protoWidth(width)}/${page}.jpg?v=8`
   const capture = captures[`${width}/${page}`]
   imgDev.src = capture ? capture.url : `../${width}/${page}.png`
   document.getElementById("replace-status").textContent = ""

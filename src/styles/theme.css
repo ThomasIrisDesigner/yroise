@@ -1664,13 +1664,13 @@ body {
 
   [data-prototype-view='desktop'] .site-footer-social {
     flex: 0 0 auto;
-    align-items: flex-end;
+    align-items: center;
     gap: 16px;
     padding-inline: 16px;
   }
 
   [data-prototype-view='desktop'] .site-footer-social p {
-    text-align: right;
+    text-align: center;
   }
 
   [data-prototype-view='desktop'] .site-footer-social-icons {
